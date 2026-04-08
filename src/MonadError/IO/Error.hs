@@ -22,8 +22,8 @@ import qualified  System.IO.Error  as  SysIOError
 
 import Control.Exception.Base  ( IOException )
 import Data.Bool               ( Bool( False ) )
-import Data.Foldable           ( Foldable, any )
-import Data.Function           ( flip )
+import Data.Foldable           ( any )
+import Data.Kind               ( Type )
 import Data.Maybe              ( fromMaybe )
 import GHC.Generics            ( Generic )
 import System.IO               ( FilePath, Handle )
@@ -52,10 +52,10 @@ import System.IO.Error.Lens  ( _NoSuchThing, _InappropriateType
 -- more-unicode ------------------------
 
 import Data.MoreUnicode.Bool     ( 𝔹 )
-import Data.MoreUnicode.Either   ( 𝔼, pattern 𝕷, pattern 𝕽 )
+import Data.MoreUnicode.Either   ( 𝔼, pattern 𝓛, pattern 𝓡 )
 import Data.MoreUnicode.Functor  ( (⊳) )
 import Data.MoreUnicode.Lens     ( (⩼), (⨦) )
-import Data.MoreUnicode.Maybe    ( 𝕄, pattern 𝕵, pattern 𝕹 )
+import Data.MoreUnicode.Maybe    ( 𝕄, pattern 𝓙, pattern 𝓝 )
 import Data.MoreUnicode.String   ( 𝕊 )
 
 -- text-printer ------------------------
@@ -109,7 +109,7 @@ class AsIOError e where
 
 instance AsIOError IOError where
   _IOError = id
-  _IOErr   = prism' ioErr (𝕵 ∘ unErr)
+  _IOErr   = prism' ioErr (𝓙 ∘ unErr)
 
 ----------------------------------------
 
@@ -168,10 +168,10 @@ isPermError = has (_IOErr ∘ to ioeGetErrorType ∘ _PermissionDenied)
 -}
 squashIOErrs ∷ (AsIOError ε, MonadError ε μ, Foldable φ) ⇒
                φ (IOError → Bool) → 𝔼 ε α → μ (𝕄 α)
-squashIOErrs ls (𝕷 e) | maybe False (\ ps → any ($ ps) ls) (e ⩼ _IOError)
-                                                              =  return 𝕹
-squashIOErrs _  (𝕷 e)                                         =  throwError e
-squashIOErrs _  (𝕽 r)                                         =  return $ 𝕵 r
+squashIOErrs ls (𝓛 e) | maybe False (\ ps → any ($ ps) ls) (e ⩼ _IOError)
+                                                              =  return 𝓝
+squashIOErrs _  (𝓛 e)                                         =  throwError e
+squashIOErrs _  (𝓡 r)                                         =  return $ 𝓙 r
 
 ----------------------------------------
 
@@ -219,14 +219,14 @@ squashInappropriateTypeB = squashIOErrsB [isInappropriateTypeError]
 
 ----------------------------------------
 
-{-| Turn a `𝕄 file` into a `MonadError AsIOError file` (where `𝕹` becomes a
+{-| Turn a `𝕄 file` into a `MonadError AsIOError file` (where `𝓝` becomes a
     DoesNotExist error). -}
 unsquashNoSuchThing ∷ ∀ ε τ α η .
                       (AsIOError ε, MonadError ε η, HasCallStack, Printable τ) ⇒
                       τ → FilePath → 𝕄 α → η α
-unsquashNoSuchThing msg fp 𝕹 = throwError $
-  _IOErr # mkIOError doesNotExistErrorType (toString msg) 𝕹 (𝕵 fp)
-unsquashNoSuchThing _ _ (𝕵 x) = return x
+unsquashNoSuchThing msg fp 𝓝 = throwError $
+  _IOErr # mkIOError doesNotExistErrorType (toString msg) 𝓝 (𝓙 fp)
+unsquashNoSuchThing _ _ (𝓙 x) = return x
 
 ----------------------------------------
 
@@ -251,20 +251,20 @@ class IOEAddable α where
 instance IOEAddable FilePath where
   ioeAdd f (IOErr e cs) =
     let e' = mkIOError (ioeGetErrorType e) (ioeGetLocation e)
-                       (ioeGetHandle e) (𝕵 $ fromMaybe f (ioeGetFileName e))
+                       (ioeGetHandle e) (𝓙 $ fromMaybe f (ioeGetFileName e))
      in _IOError # IOErr e' cs
 
 instance IOEAddable ℍ where
   ioeAdd h (IOErr e cs) =
     let e' = mkIOError (ioeGetErrorType e) (ioeGetLocation e)
-                       (𝕵 $ fromMaybe h (ioeGetHandle e)) (ioeGetFileName e)
+                       (𝓙 $ fromMaybe h (ioeGetHandle e)) (ioeGetFileName e)
      in _IOError # IOErr e' cs
 
 ----------------------------------------
 
 {- | Given a lens into a maybe field of an `IOException`; update the field
-     with a given value iff that field is `𝕹`.-}
-annotateIOE ∷ ∀ ε β α (η ∷ * → *) .
+     with a given value iff that field is `𝓝`.-}
+annotateIOE ∷ ∀ ε β α (η ∷ Type → Type) .
               (MonadError ε η, AsIOError ε) =>
               Lens' IOException (𝕄 α) → α → ExceptT ε η β → η β
 annotateIOE f x = modifyError (\ e → e & _IOErr ∘ f ⨦ x)

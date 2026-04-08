@@ -22,9 +22,9 @@ import Control.Monad.Except  ( runExceptT )
 
 -- more-unicode ------------------------
 
-import Data.MoreUnicode.Either   ( 𝔼, pattern 𝕷, pattern 𝕽 )
+import Data.MoreUnicode.Either   ( 𝔼, pattern 𝓛, pattern 𝓡 )
 import Data.MoreUnicode.Functor  ( (⊳), (⩺) )
-import Data.MoreUnicode.Maybe    ( 𝕄, pattern 𝕵, pattern 𝕹 )
+import Data.MoreUnicode.Maybe    ( 𝕄, pattern 𝓙, pattern 𝓝 )
 import Data.MoreUnicode.Monad    ( (≫) )
 import Data.MoreUnicode.String   ( 𝕊 )
 
@@ -97,8 +97,8 @@ __monadError__ = fmap (either (error ∘ toString) id) ⊳ splitMError
 
 {- | Convert an either to a maybe on the RHS. -}
 eToMaybe ∷ ∀ χ α . 𝔼 χ α → 𝕄 α
-eToMaybe (𝕷  _) = 𝕹
-eToMaybe (𝕽 a) = 𝕵 a
+eToMaybe (𝓛  _) = 𝓝
+eToMaybe (𝓡 a) = 𝓙 a
 
 -- | Pronounced 'maybe-funnel', or maybe 'yus', this is an alias for `eToMaybe`.
 ѭ ∷ ∀ χ α . 𝔼 χ α → 𝕄 α

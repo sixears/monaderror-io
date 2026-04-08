@@ -1,3 +1,7 @@
+1.2.7.0 2026-04-08
+==================
+- add explicit ∀ to all functions with multiple quantifications
+
 1.2.6.0 2023-06-10
 ==================
 - +throwUserError
