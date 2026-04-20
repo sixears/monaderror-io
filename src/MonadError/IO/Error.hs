@@ -182,7 +182,7 @@ squashIOErrsB ∷ (AsIOError ε, MonadError ε μ, Foldable φ) ⇒
 squashIOErrsB f = fmap (maybe False id) ∘ squashIOErrs f
 
 {- | Given an Either IOError α (typically, a MonadError IOError μ ⇒ μ α),
-     convert a 'NoSuchThing' error (e.g., DoesNotExist) to a Nothing of Maybe α.
+     convert a `_NoSuchThing` error (e.g., DoesNotExist) to a Nothing of Maybe α.
  -}
 squashNoSuchThing ∷ (AsIOError ε, MonadError ε μ) ⇒ 𝔼 ε α → μ (𝕄 α)
 squashNoSuchThing = squashIOErrs [isNoSuchThingError]
@@ -203,7 +203,7 @@ isInappropriateTypeError =
   has (_IOErr ∘ to ioeGetErrorType ∘ _InappropriateType )
 
 {- | Given an Either IOError α (typically, a MonadError IOError μ ⇒ μ α),
-     convert an 'InappropriateType' error to a Nothing of Maybe α.
+     convert an "InappropriateType" error to a Nothing of Maybe α.
  -}
 squashInappropriateType ∷ (AsIOError ε, MonadError ε μ) ⇒ 𝔼 ε α → μ (𝕄 α)
 squashInappropriateType = squashIOErrs [isInappropriateTypeError]

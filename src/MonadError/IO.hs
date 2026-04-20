@@ -1,5 +1,5 @@
 module MonadError.IO
-  ( ӝ
+  ( ӝ, ꙓ
   , asIOError, asIOErrorT, asIOErrorY, eitherIOThrow, eitherIOThrowT
   , hoistMonadIOError, ioMonadErr, ioMonadError, ioThrow, __monadIOError__
   , wrapAsIOErr, wrapIOErr
@@ -52,8 +52,14 @@ hoistMonadIOError eio = liftIO eio ≫ mapMError (_IOErr #)
 
 {- | Perform some `IO`, catching any `IOError`s into a `MonadError` (in a
      `MonadIO`) -}
-asIOError ∷ (AsIOError ε, MonadIO μ, MonadError ε μ, HasCallStack) => IO α → μ α
+asIOError ∷ ∀ ε α μ . (AsIOError ε, MonadIO μ, MonadError ε μ, HasCallStack) =>
+            IO α → μ α
 asIOError = hoistMonadIOError ∘ ioMonadError
+
+{-| unicode alias for `asIOError` -}
+ꙓ ∷ ∀ ε α μ . (AsIOError ε, MonadIO μ, MonadError ε μ, HasCallStack) =>
+            IO α → μ α
+ꙓ = asIOError
 
 ----------------------------------------
 
@@ -66,8 +72,8 @@ asIOErrorT = join ∘ asIOError ∘ splitMError
 ----------------------------------------
 
 {- | Perform some `IO`, catching any `IOError`s into a `MonadError` (in a
-     `MonadIO`); BUT any 'NoSuchThing' error (e.g., DoesNotExist) will be
-     converted to `Nothing`. -}
+     `MonadIO`); BUT any `System.IO.Error.Lens._NoSuchThing` error
+     (e.g., DoesNotExist) will be converted to `Nothing`. -}
 asIOErrorY ∷ ∀ α ε μ . (MonadIO μ, AsIOError ε, MonadError ε μ, HasCallStack) =>
             IO α -> μ (𝕄 α)
 

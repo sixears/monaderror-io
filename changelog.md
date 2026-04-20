@@ -1,3 +1,7 @@
+1.2.8.0 2026-04-20
+==================
+- add explicit ∀ to `asIOError`; add `ꙓ` as unicode alias for `asIOError`
+
 1.2.7.0 2026-04-08
 ==================
 - add explicit ∀ to all functions with multiple quantifications
