@@ -1,8 +1,10 @@
+{-| assistive functions for working with `MonadError` in combination with `IO`
+-}
+
 module MonadError.IO
   ( ӝ, ꙓ
   , asIOError, asIOErrorT, asIOErrorY, eitherIOThrow, eitherIOThrowT
-  , hoistMonadIOError, ioMonadErr, ioMonadError, ioThrow, __monadIOError__
-  , wrapAsIOErr, wrapIOErr
+  , hoistMonadIOError, ioMonadError, ioThrow, __monadIOError__, wrapAsIOErr
   )
 where
 
@@ -30,8 +32,9 @@ import Control.Monad.Except  ( runExceptT )
 --                     local imports                      --
 ------------------------------------------------------------
 
-import MonadError.IO.Error  ( AsIOError, IOError, _IOErr, squashNoSuchThing )
-import MonadError           ( mapMError, splitMError )
+import MonadError.IO.IOErr    ( isNoSuchThingError, squashIOErrs )
+import MonadError.IO.IOError  ( AsIOError, _IOErr )
+import MonadError             ( mapMError, splitMError )
 
 -------------------------------------------------------------------------------
 
@@ -75,16 +78,9 @@ asIOErrorT = join ∘ asIOError ∘ splitMError
      `MonadIO`); BUT any `System.IO.Error.Lens._NoSuchThing` error
      (e.g., DoesNotExist) will be converted to `Nothing`. -}
 asIOErrorY ∷ ∀ α ε μ . (MonadIO μ, AsIOError ε, MonadError ε μ, HasCallStack) =>
-            IO α -> μ (𝕄 α)
-
-asIOErrorY = join ∘ fmap squashNoSuchThing ∘ splitMError ∘ asIOError
-
-----------------------------------------
-
-{- | `asIOError` specialized to `IOError` -}
-{-# DEPRECATED ioMonadErr "use `asIOError @IOError`" #-}
-ioMonadErr ∷ ∀ α μ . (MonadIO μ,MonadError IOError μ,HasCallStack) => IO α → μ α
-ioMonadErr = asIOError
+             IO α → μ (𝕄 α)
+asIOErrorY =
+  join ∘ fmap (squashIOErrs [isNoSuchThingError]) ∘ splitMError ∘ asIOError
 
 ----------------------------------------
 
@@ -100,16 +96,6 @@ _wrapIOErr f g =
 wrapAsIOErr ∷ ∀ ε α ι μ . (MonadIO μ,AsIOError ι,MonadError ε μ,HasCallStack) =>
               (ι → ε) → IO α → μ α
 wrapAsIOErr f = _wrapIOErr f asIOError
-
-----------------------------------------
-
-{- | Take an IO Action, convert it to a MonadError-function, wrapping any
-     `IOError` with a custom type.
- -}
-{-# DEPRECATED wrapIOErr "use `wrapAsIOErr @IOError` instead" #-}
-wrapIOErr ∷ ∀ ε α μ . (MonadIO μ, MonadError ε μ, HasCallStack) =>
-            (IOError → ε) → IO α → μ α
-wrapIOErr f = _wrapIOErr f ioMonadErr
 
 ----------------------------------------
 

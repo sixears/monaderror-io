@@ -2,7 +2,7 @@
 module MonadError
   ( MonadError
   , ѥ, ж, ѭ, ӂ
-  , eFromMaybe, eToMaybe, eitherME, fromMaybe, fromRight, mapMError, mapMError'
+  , eFromMaybe, eToMaybe, eitherME, fromRight, mapMError, mapMError'
   , modifyError, __monadError__, mErrFail, splitMError, splitMError', sme
   , throwError
   , leftFail, leftFailShow, leftFailP
@@ -48,11 +48,6 @@ mapMError' f = join ∘ (mapMError f ⩺ splitMError)
 {- | `fromJust`, throwing an error on Nothing -}
 eFromMaybe ∷ ∀ ε α μ . (MonadError ε μ, HasCallStack) ⇒ ε → 𝕄 α → μ α
 eFromMaybe e = maybe (throwError e) return
-
-{-# DEPRECATED fromMaybe
-               "use `eFromMaybe` to avoid clash with `Data.Maybe.fromMaybe`" #-}
-fromMaybe ∷ ∀ ε α μ . (MonadError ε μ, HasCallStack) ⇒ ε → 𝕄 α → μ α
-fromMaybe = eFromMaybe
 
 ----------------------------------------
 

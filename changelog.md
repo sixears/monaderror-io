@@ -1,3 +1,12 @@
+1.3.0.0 2026-11-11
+==================
+- add generic squashIOErrs variants
+- add predicate for each error type in IOException
+- split out IOError.hs, IOErr.lhs from Error.hs
+- clean up unused exports
+- add some explicit universal quantifications (∀) where needed (i.e., for
+  functions with more than one type variable, that lacked an existing ∀
+
 1.2.8.0 2026-04-20
 ==================
 - add explicit ∀ to `asIOError`; add `ꙓ` as unicode alias for `asIOError`
