@@ -1,3 +1,7 @@
+1.3.1.0 2026-11-12
+==================
+- re-export _IOError from Error.hs (deprecated)
+
 1.3.0.0 2026-11-11
 ==================
 - add generic squashIOErrs variants

@@ -4,7 +4,7 @@ module MonadError.IO.Error
 
   -- purely for backwards compatibility
   , {-# DEPRECATED "Use MonadError.IO.IOError.AsIOError( _IOErr ) instead" #-}
-    AsIOError( _IOErr )
+    AsIOError( _IOErr, _IOError )
   , {-# DEPRECATED "Use MonadError.IO.IOError.IOError instead" #-}
     IOError
   , {-# DEPRECATED "Use MonadError.IO.IOError.~~ instead" #-} (~~)
@@ -43,7 +43,7 @@ import Data.MoreUnicode.Bool  ( 𝔹 )
 --                     local imports                      --
 ------------------------------------------------------------
 
-import MonadError.IO.IOError  ( AsIOError( _IOErr ), IOError, (~~)
+import MonadError.IO.IOError  ( AsIOError( _IOErr, _IOError ), IOError, (~~)
                               , ioeErrorString, ioeFilename, ioeLocation, ioErr
                               , ioErrEx
                               )
