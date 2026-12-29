@@ -1,6 +1,5 @@
 module MonadError.IO.Error
-  ( ioError
-  , userE, throwUserError
+  ( ԙ, ioError, userE, throwUserError
 
   -- purely for backwards compatibility
   , {-# DEPRECATED "Use MonadError.IO.IOError.AsIOError( _IOErr ) instead" #-}
@@ -37,12 +36,15 @@ import System.IO.Error  ( userError )
 
 -- more-unicode ------------------------
 
-import Data.MoreUnicode.Bool  ( 𝔹 )
+import Data.MoreUnicode.Bool    ( 𝔹 )
+import Data.MoreUnicode.Either  ( pattern 𝓛, pattern 𝓡 )
+import Data.MoreUnicode.Monad   ( (≫) )
 
 ------------------------------------------------------------
 --                     local imports                      --
 ------------------------------------------------------------
 
+import MonadError             ( ѥ )
 import MonadError.IO.IOError  ( AsIOError( _IOErr, _IOError ), IOError, (~~)
                               , ioeErrorString, ioeFilename, ioeLocation, ioErr
                               , ioErrEx
@@ -71,6 +73,15 @@ ioError = liftIO ∘ SysIOError.ioError ∘ ioErrEx
 throwUserError ∷ ∀ ε τ α η . (Printable τ, AsIOError ε, MonadError ε η) =>
                  τ → η α
 throwUserError = throwError ∘ userE ∘ toString
+
+
+----------------------------------------
+
+{-| throw an ε into IO as a user error -}
+ԙ ∷ ∀ ε α μ . (MonadIO μ, Printable ε) ⇒ ExceptT ε μ α → μ α
+ԙ f = ѥ f ≫ \ case
+         𝓛 e → ioError (userE $ toString e)
+         𝓡 r → return r
 
 -- DEPRECATED ------------------------------------------------------------------
 

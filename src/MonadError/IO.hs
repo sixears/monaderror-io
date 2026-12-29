@@ -110,16 +110,16 @@ __monadIOError__ io = liftIO $ splitMError io ≫ either throwIO return
 
 ----------------------------------------
 
-{- | Throw a `Printable` as a user error in `IO`. -}
+{- | throw a `Printable` as a user error in `IO` -}
 ioThrow ∷ ∀ τ α μ . (MonadIO μ, Printable τ, HasCallStack) => τ → μ α
 ioThrow = liftIO ∘ System.IO.Error.ioError ∘ System.IO.Error.userError ∘ toString
 
-{- | Convert a left value to an `IOException`. -}
+{- | convert a left value to an `IOException` -}
 eitherIOThrow ∷ ∀ ε α μ . (Show ε, MonadIO μ, HasCallStack) => 𝔼 ε α → μ α
 eitherIOThrow =
   either (liftIO ∘ System.IO.Error.ioError ∘ userError ∘ show) return
 
-{- | Convert a MonadError into a `userError` in `IO`. -}
+{- | convert a MonadError into a `userError` in `IO` -}
 eitherIOThrowT ∷ ∀ ε α μ . (MonadIO μ,Show ε,HasCallStack) => ExceptT ε μ α → μ α
 eitherIOThrowT f = runExceptT f ≫ eitherIOThrow
 
